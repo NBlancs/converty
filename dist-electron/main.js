@@ -5,27 +5,27 @@ import d from "node:fs";
 import P from "p-queue";
 import { PDFDocument as C } from "pdf-lib";
 import ee from "sharp";
-import { exec as V } from "node:child_process";
+import { execFile as V } from "node:child_process";
 import L from "mammoth";
 import * as g from "xlsx";
 import q from "fluent-ffmpeg";
 import z from "ffmpeg-static";
 import * as B from "archiver";
 import te from "unzipper";
-async function ie(i, s, o) {
+async function ie(i, s, a) {
   const e = await C.create();
   for (let t = 0; t < i.length; t++) {
-    const l = i[t], c = await d.promises.readFile(l), a = await C.load(c);
-    (await e.copyPages(a, a.getPageIndices())).forEach((f) => e.addPage(f)), o && o(Math.round((t + 1) / i.length * 100));
+    const l = i[t], o = await d.promises.readFile(l), c = await C.load(o);
+    (await e.copyPages(c, c.getPageIndices())).forEach((f) => e.addPage(f)), a && a(Math.round((t + 1) / i.length * 100));
   }
   const r = await e.save();
   await d.promises.writeFile(s, r);
 }
-async function se(i, s, o = {}, e) {
-  const r = await d.promises.readFile(i), t = await C.load(r), l = t.getPageCount(), c = [], a = p.basename(i, p.extname(i));
+async function se(i, s, a = {}, e) {
+  const r = await d.promises.readFile(i), t = await C.load(r), l = t.getPageCount(), o = [], c = p.basename(i, p.extname(i));
   let n = [];
-  if (o.range) {
-    const f = o.range.split(",");
+  if (a.range) {
+    const f = a.range.split(",");
     for (const u of f) {
       const m = u.trim();
       if (m.includes("-")) {
@@ -40,45 +40,45 @@ async function se(i, s, o = {}, e) {
   } else
     for (let f = 0; f < l; f++)
       n.push(f);
-  if (n = Array.from(new Set(n)).sort((f, u) => f - u), o.range) {
+  if (n = Array.from(new Set(n)).sort((f, u) => f - u), a.range) {
     const f = await C.create();
     (await f.copyPages(t, n)).forEach((y) => f.addPage(y));
-    const m = p.join(s, `${a}_extracted.pdf`), w = await f.save();
-    await d.promises.writeFile(m, w), c.push(m), e && e(100);
+    const m = p.join(s, `${c}_extracted.pdf`), w = await f.save();
+    await d.promises.writeFile(m, w), o.push(m), e && e(100);
   } else
     for (let f = 0; f < n.length; f++) {
       const u = n[f], m = await C.create(), [w] = await m.copyPages(t, [u]);
       m.addPage(w);
-      const y = p.join(s, `${a}_page_${u + 1}.pdf`), v = await m.save();
-      await d.promises.writeFile(y, v), c.push(y), e && e(Math.round((f + 1) / n.length * 100));
+      const y = p.join(s, `${c}_page_${u + 1}.pdf`), v = await m.save();
+      await d.promises.writeFile(y, v), o.push(y), e && e(Math.round((f + 1) / n.length * 100));
     }
-  return c;
+  return o;
 }
-async function ne(i, s, o) {
+async function ne(i, s, a) {
   const e = await import("./pdf-B9LXqdED.js");
   e.GlobalWorkerOptions.workerSrc = W(
     p.join(process.env.APP_ROOT || "", "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs")
   ).toString();
-  const r = new Uint8Array(await d.promises.readFile(i)), l = await e.getDocument({ data: r }).promise, c = l.numPages;
-  let a = "";
-  for (let n = 1; n <= c; n++) {
+  const r = new Uint8Array(await d.promises.readFile(i)), l = await e.getDocument({ data: r }).promise, o = l.numPages;
+  let c = "";
+  for (let n = 1; n <= o; n++) {
     const m = (await (await l.getPage(n)).getTextContent()).items.map((w) => w.str).join(" ");
-    a += `--- Page ${n} ---
+    c += `--- Page ${n} ---
 ${m}
 
-`, o && o(Math.round(n / c * 100));
+`, a && a(Math.round(n / o * 100));
   }
-  await d.promises.writeFile(s, a, "utf8");
+  await d.promises.writeFile(s, c, "utf8");
 }
-async function re(i, s, o) {
+async function re(i, s, a) {
   const e = await import("./pdf-B9LXqdED.js");
   e.GlobalWorkerOptions.workerSrc = W(
     p.join(process.env.APP_ROOT || "", "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs")
   ).toString();
-  const r = await import("docx"), { Document: t, Packer: l, Paragraph: c, TextRun: a } = r;
-  o && o(5);
+  const r = await import("docx"), { Document: t, Packer: l, Paragraph: o, TextRun: c } = r;
+  a && a(5);
   const n = new Uint8Array(await d.promises.readFile(i)), u = await e.getDocument({ data: n }).promise, m = u.numPages;
-  o && o(10);
+  a && a(10);
   const w = [];
   for (let k = 1; k <= m; k++) {
     const H = await (await u.getPage(k)).getTextContent(), $ = {};
@@ -88,9 +88,9 @@ async function re(i, s, o) {
         $[S] || ($[S] = []), $[S].push(b.str);
       }
     const K = Object.keys($).map(Number).sort((b, S) => S - b);
-    w.push(new c({
+    w.push(new o({
       children: [
-        new a({
+        new c({
           text: `--- Page ${k} ---`,
           bold: !0,
           color: "666666",
@@ -101,9 +101,9 @@ async function re(i, s, o) {
     }));
     for (const b of K) {
       const S = $[b].join(" ").trim();
-      S && w.push(new c({
+      S && w.push(new o({
         children: [
-          new a({
+          new c({
             text: S,
             size: 24
           })
@@ -113,7 +113,7 @@ async function re(i, s, o) {
         }
       }));
     }
-    o && o(10 + Math.round(k / m * 80));
+    a && a(10 + Math.round(k / m * 80));
   }
   const y = new t({
     sections: [{
@@ -121,15 +121,15 @@ async function re(i, s, o) {
       children: w
     }]
   });
-  o && o(92);
+  a && a(92);
   const v = await l.toBuffer(y);
-  o && o(96);
+  a && a(96);
   const E = Buffer.isBuffer(v) ? v : Buffer.from(v);
   if (await d.promises.writeFile(s, E), (await d.promises.stat(s)).size < 100)
     throw new Error("Generated DOCX file appears to be empty or corrupt");
-  o && o(100);
+  a && a(100);
 }
-async function oe(i, s, o, e = {}, r) {
+async function ae(i, s, a, e = {}, r) {
   let t = ee(i);
   r && r(20), (e.width || e.height) && (t = t.resize({
     width: e.width || void 0,
@@ -137,24 +137,24 @@ async function oe(i, s, o, e = {}, r) {
     fit: "inside",
     withoutEnlargement: !0
   })), r && r(40), e.keepMetadata && (t = t.keepMetadata());
-  const l = o.toLowerCase(), c = e.quality !== void 0 ? e.quality : 80;
+  const l = a.toLowerCase(), o = e.quality !== void 0 ? e.quality : 80;
   switch (r && r(60), l) {
     case "jpg":
     case "jpeg":
-      t = t.jpeg({ quality: c, mozjpeg: !0 });
+      t = t.jpeg({ quality: o, mozjpeg: !0 });
       break;
     case "png":
-      const a = Math.min(9, Math.max(0, Math.floor((100 - c) / 10)));
-      t = t.png({ compressionLevel: a, palette: !0 });
+      const c = Math.min(9, Math.max(0, Math.floor((100 - o) / 10)));
+      t = t.png({ compressionLevel: c, palette: !0 });
       break;
     case "webp":
-      t = t.webp({ quality: c });
+      t = t.webp({ quality: o });
       break;
     case "avif":
-      t = t.avif({ quality: c, effort: 3 });
+      t = t.avif({ quality: o, effort: 3 });
       break;
     case "tiff":
-      t = t.tiff({ quality: c });
+      t = t.tiff({ quality: o });
       break;
     case "gif":
       t = t.gif();
@@ -162,9 +162,9 @@ async function oe(i, s, o, e = {}, r) {
   }
   r && r(80), await t.toFile(s), r && r(100);
 }
-function ae() {
+function oe() {
   return new Promise((i) => {
-    V("soffice --version", (s) => {
+    V("soffice", ["--version"], (s) => {
       if (!s)
         i(!0);
       else {
@@ -177,7 +177,7 @@ function ae() {
     });
   });
 }
-function ce(i, s, o) {
+function ce(i, s, a) {
   return new Promise((e, r) => {
     let t = "soffice";
     const l = [
@@ -186,56 +186,63 @@ function ce(i, s, o) {
     ];
     for (const n of l)
       if (d.existsSync(n)) {
-        t = `"${n}"`;
+        t = n;
         break;
       }
-    const c = p.basename(i, p.extname(i)), a = `${t} --headless --convert-to ${o} --outdir "${s}" "${i}"`;
-    V(a, (n) => {
+    const o = p.basename(i, p.extname(i));
+    V(t, [
+      "--headless",
+      "--convert-to",
+      a,
+      "--outdir",
+      s,
+      i
+    ], (n) => {
       if (n)
         return r(n);
-      const f = p.join(s, `${c}.${o}`);
+      const f = p.join(s, `${o}.${a}`);
       e(f);
     });
   });
 }
-async function fe(i, s, o, e) {
-  const r = p.extname(i).toLowerCase(), t = o.toLowerCase(), l = p.dirname(s);
+async function fe(i, s, a, e) {
+  const r = p.extname(i).toLowerCase(), t = a.toLowerCase(), l = p.dirname(s);
   if (e && e(10), ["xlsx", "csv", "json"].includes(t) && [".xlsx", ".csv", ".json"].includes(r)) {
     e && e(30);
-    let a;
+    let c;
     if (r === ".json") {
       const n = await d.promises.readFile(i, "utf8"), f = JSON.parse(n);
-      a = g.utils.book_new();
+      c = g.utils.book_new();
       const u = Array.isArray(f) ? g.utils.json_to_sheet(f) : g.utils.json_to_sheet([f]);
-      g.utils.book_append_sheet(a, u, "Sheet1");
+      g.utils.book_append_sheet(c, u, "Sheet1");
     } else
-      a = g.readFile(i);
+      c = g.readFile(i);
     if (e && e(60), t === "csv") {
-      const n = a.SheetNames[0], f = a.Sheets[n], u = g.utils.sheet_to_csv(f);
+      const n = c.SheetNames[0], f = c.Sheets[n], u = g.utils.sheet_to_csv(f);
       await d.promises.writeFile(s, u, "utf8");
     } else if (t === "json") {
-      const n = a.SheetNames[0], f = a.Sheets[n], u = g.utils.sheet_to_json(f);
+      const n = c.SheetNames[0], f = c.Sheets[n], u = g.utils.sheet_to_json(f);
       await d.promises.writeFile(s, JSON.stringify(u, null, 2), "utf8");
-    } else t === "xlsx" && g.writeFile(a, s);
+    } else t === "xlsx" && g.writeFile(c, s);
     e && e(100);
     return;
   }
   if (r === ".docx" && ["html", "md", "txt"].includes(t)) {
     if (e && e(40), t === "html") {
-      const a = await L.convertToHtml({ path: i });
-      await d.promises.writeFile(s, a.value, "utf8");
+      const c = await L.convertToHtml({ path: i });
+      await d.promises.writeFile(s, c.value, "utf8");
     } else if (t === "md") {
-      const a = await L.convertToMarkdown({ path: i });
-      await d.promises.writeFile(s, a.value, "utf8");
+      const c = await L.convertToMarkdown({ path: i });
+      await d.promises.writeFile(s, c.value, "utf8");
     } else if (t === "txt") {
-      const a = await L.extractRawText({ path: i });
-      await d.promises.writeFile(s, a.value, "utf8");
+      const c = await L.extractRawText({ path: i });
+      await d.promises.writeFile(s, c.value, "utf8");
     }
     e && e(100);
     return;
   }
   if ([".docx", ".odt", ".rtf", ".xlsx", ".pptx", ".txt"].includes(r) && t === "pdf") {
-    if (!await ae())
+    if (!await oe())
       throw new Error("LibreOffice (soffice) is required on the system path to convert documents to PDF.");
     e && e(50);
     const n = await ce(i, l, "pdf");
@@ -249,11 +256,11 @@ if (z) {
   q.setFfmpegPath(i);
 }
 const O = /* @__PURE__ */ new Map();
-function le(i, s, o, e, r = {}, t) {
-  return new Promise((l, c) => {
-    const a = e.toLowerCase();
+function le(i, s, a, e, r = {}, t) {
+  return new Promise((l, o) => {
+    const c = e.toLowerCase();
     let n = q(s);
-    O.set(i, n), r.audioOnly || ["mp3", "wav", "ogg", "flac", "aac", "m4a"].includes(a) ? (n = n.noVideo(), r.bitrate && (n = n.audioBitrate(r.bitrate))) : (r.bitrate && (n = n.videoBitrate(r.bitrate)), r.fps && (n = n.fps(r.fps)), r.scale && (n = n.videoFilters(`scale=${r.scale}`))), a === "gif" && (n = n.outputOption("-vf", "fps=10,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse")), n.output(o).on("start", (f) => {
+    O.set(i, n), r.audioOnly || ["mp3", "wav", "ogg", "flac", "aac", "m4a"].includes(c) ? (n = n.noVideo(), r.bitrate && (n = n.audioBitrate(r.bitrate))) : (r.bitrate && (n = n.videoBitrate(r.bitrate)), r.fps && (n = n.fps(r.fps)), r.scale && (n = n.videoFilters(`scale=${r.scale}`))), c === "gif" && (n = n.outputOption("-vf", "fps=10,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse")), n.output(a).on("start", (f) => {
       console.log(`Spawned FFmpeg with command: ${f}`), t && t(0);
     }).on("progress", (f) => {
       if (f.percent !== void 0 && t) {
@@ -263,7 +270,7 @@ function le(i, s, o, e, r = {}, t) {
     }).on("end", () => {
       O.delete(i), t && t(100), l();
     }).on("error", (f) => {
-      O.delete(i), f.message && f.message.includes("ffmpeg was killed with signal SIGKILL") ? c(new Error("Conversion was canceled by user.")) : c(f);
+      O.delete(i), f.message && f.message.includes("ffmpeg was killed with signal SIGKILL") ? o(new Error("Conversion was canceled by user.")) : o(f);
     }).run();
   });
 }
@@ -271,90 +278,90 @@ function de(i) {
   const s = O.get(i);
   return s ? (s.kill("SIGKILL"), O.delete(i), !0) : !1;
 }
-function ue(i, s, o = "zip", e) {
+function ue(i, s, a = "zip", e) {
   return new Promise((r, t) => {
-    const l = d.createWriteStream(s), a = (B.default || B)(o, {
+    const l = d.createWriteStream(s), c = (B.default || B)(a, {
       zlib: { level: 9 }
       // Maximum compression
     });
     l.on("close", () => {
       e && e(100), r();
-    }), a.on("warning", (n) => {
+    }), c.on("warning", (n) => {
       n.code === "ENOENT" ? console.warn(n) : t(n);
-    }), a.on("error", (n) => {
+    }), c.on("error", (n) => {
       t(n);
-    }), a.on("progress", (n) => {
+    }), c.on("progress", (n) => {
       if (e && n.entries.total > 0) {
         const f = Math.round(n.entries.processed / n.entries.total * 100);
         e(Math.min(99, Math.max(0, f)));
       }
-    }), a.pipe(l);
+    }), c.pipe(l);
     for (const n of i) {
       if (!d.existsSync(n)) continue;
       const f = d.statSync(n), u = p.basename(n);
-      f.isDirectory() ? a.directory(n, u) : a.file(n, { name: u });
+      f.isDirectory() ? c.directory(n, u) : c.file(n, { name: u });
     }
-    a.finalize();
+    c.finalize();
   });
 }
-function pe(i, s, o) {
+function pe(i, s, a) {
   return new Promise((e, r) => {
-    o && o(10), d.existsSync(s) || d.mkdirSync(s, { recursive: !0 }), o && o(30), d.createReadStream(i).pipe(te.Extract({ path: s })).on("close", () => {
-      o && o(100), e();
+    a && a(10), d.existsSync(s) || d.mkdirSync(s, { recursive: !0 }), a && a(30), d.createReadStream(i).pipe(te.Extract({ path: s })).on("close", () => {
+      a && a(100), e();
     }).on("error", (t) => {
       r(t);
     });
   });
 }
 function M(i, s = 0) {
-  let o = "";
+  let a = "";
   const e = " ".repeat(s);
   if (Array.isArray(i))
     for (const r of i)
       if (typeof r == "object" && r !== null) {
         const t = M(r, s + 2).trimStart();
-        o += `${e}- ${t}`;
+        a += `${e}- ${t}`;
       } else
-        o += `${e}- ${r}
+        a += `${e}- ${r}
 `;
   else if (typeof i == "object" && i !== null)
     for (const [r, t] of Object.entries(i))
-      typeof t == "object" && t !== null ? o += `${e}${r}:
-${M(t, s + 2)}` : o += `${e}${r}: ${t}
+      typeof t == "object" && t !== null ? a += `${e}${r}:
+${M(t, s + 2)}` : a += `${e}${r}: ${t}
 `;
   else
-    o += `${e}${i}
+    a += `${e}${i}
 `;
-  return o;
+  return a;
 }
 function me(i) {
   const s = i.split(`
-`), o = {}, e = [{ indent: -1, obj: o }];
+`), a = {}, e = [{ indent: -1, obj: a }];
   for (let r of s) {
     const t = r.trim();
     if (!t || t.startsWith("#")) continue;
     const l = r.length - r.trimStart().length;
     for (; e.length > 1 && e[e.length - 1].indent >= l; )
       e.pop();
-    const c = e[e.length - 1].obj;
+    const o = e[e.length - 1].obj;
     if (t.startsWith("-")) {
-      const a = t.slice(1).trim();
-      if (!Array.isArray(c)) {
+      const c = t.slice(1).trim();
+      if (!Array.isArray(o)) {
         const f = e[e.length - 1];
         f.key && !Array.isArray(f.obj[f.key]) && (f.obj[f.key] = []);
       }
-      const n = e[e.length - 1].key ? e[e.length - 1].obj[e[e.length - 1].key] : c;
-      if (a.includes(":")) {
-        const [f, ...u] = a.split(":"), m = f.trim(), w = u.join(":").trim(), y = { [m]: w ? D(w) : {} };
+      const n = e[e.length - 1].key ? e[e.length - 1].obj[e[e.length - 1].key] : o;
+      if (c.includes(":")) {
+        const [f, ...u] = c.split(":"), m = f.trim(), w = u.join(":").trim(), y = { [m]: w ? D(w) : {} };
         n.push(y), e.push({ indent: l, obj: y, key: m });
       } else
-        n.push(D(a));
+        n.push(D(c));
     } else if (t.includes(":")) {
-      const [a, ...n] = t.split(":"), f = a.trim(), u = n.join(":").trim();
-      u ? c[f] = D(u) : (c[f] = {}, e.push({ indent: l, obj: c, key: f }));
+      const [c, ...n] = t.split(":"), f = c.trim(), u = n.join(":").trim();
+      u ? o[f] = D(u) : (o[f] = {}, e.push({ indent: l, obj: o, key: f }));
     }
   }
-  return o;
+  return a;
 }
 function D(i) {
   if (i === "true") return !0;
@@ -363,30 +370,30 @@ function D(i) {
   const s = Number(i);
   return !isNaN(s) && i !== "" ? s : i.startsWith('"') && i.endsWith('"') || i.startsWith("'") && i.endsWith("'") ? i.slice(1, -1) : i;
 }
-async function we(i, s, o, e) {
-  const r = p.extname(i).toLowerCase(), t = o.toLowerCase();
+async function we(i, s, a, e) {
+  const r = p.extname(i).toLowerCase(), t = a.toLowerCase();
   e && e(20);
   let l;
   if (r === ".json") {
-    const c = await d.promises.readFile(i, "utf8");
-    l = JSON.parse(c);
+    const o = await d.promises.readFile(i, "utf8");
+    l = JSON.parse(o);
   } else if (r === ".yaml" || r === ".yml") {
-    const c = await d.promises.readFile(i, "utf8");
-    l = me(c);
+    const o = await d.promises.readFile(i, "utf8");
+    l = me(o);
   } else if (r === ".csv") {
-    const c = g.readFile(i), a = c.SheetNames[0];
-    l = g.utils.sheet_to_json(c.Sheets[a]);
+    const o = g.readFile(i), c = o.SheetNames[0];
+    l = g.utils.sheet_to_json(o.Sheets[c]);
   } else
     throw new Error(`Unsupported data source format: ${r}`);
   if (e && e(60), t === "json")
     await d.promises.writeFile(s, JSON.stringify(l, null, 2), "utf8");
   else if (t === "yaml" || t === "yml") {
-    const c = M(l);
-    await d.promises.writeFile(s, c, "utf8");
+    const o = M(l);
+    await d.promises.writeFile(s, o, "utf8");
   } else if (t === "csv") {
-    const c = g.utils.book_new(), a = Array.isArray(l) ? g.utils.json_to_sheet(l) : g.utils.json_to_sheet([l]);
-    g.utils.book_append_sheet(c, a, "Sheet1");
-    const n = g.utils.sheet_to_csv(a);
+    const o = g.utils.book_new(), c = Array.isArray(l) ? g.utils.json_to_sheet(l) : g.utils.json_to_sheet([l]);
+    g.utils.book_append_sheet(o, c, "Sheet1");
+    const n = g.utils.sheet_to_csv(c);
     await d.promises.writeFile(s, n, "utf8");
   } else
     throw new Error(`Unsupported data target format: ${t}`);
@@ -456,42 +463,42 @@ j.handle("open-path", async (i, s) => {
   try {
     if (d.existsSync(s))
       return I.showItemInFolder(s), !0;
-    const o = p.dirname(s);
-    return d.existsSync(o) ? (await I.openPath(o), !0) : !1;
-  } catch (o) {
-    return console.error("Failed to open path:", o), !1;
+    const a = p.dirname(s);
+    return d.existsSync(a) ? (await I.openPath(a), !0) : !1;
+  } catch (a) {
+    return console.error("Failed to open path:", a), !1;
   }
 });
 j.handle("cancel-conversion", async (i, s) => de(s));
-j.handle("start-conversion", async (i, { jobId: s, filePath: o, targetFormat: e, options: r }) => {
+j.handle("start-conversion", async (i, { jobId: s, filePath: a, targetFormat: e, options: r }) => {
   R();
-  const t = p.extname(o).toLowerCase(), l = e.toLowerCase(), c = p.basename(o, t);
-  let a = "";
-  l === "extract" ? a = (r == null ? void 0 : r.extractDir) || p.join(x.outputFolder, `${c}_extracted`) : a = p.join(x.outputFolder, `${c}_converted.${l}`);
-  const n = p.dirname(a);
+  const t = p.extname(a).toLowerCase(), l = e.toLowerCase(), o = p.basename(a, t);
+  let c = "";
+  l === "extract" ? c = (r == null ? void 0 : r.extractDir) || p.join(x.outputFolder, `${o}_extracted`) : c = p.join(x.outputFolder, `${o}_converted.${l}`);
+  const n = p.dirname(c);
   d.existsSync(n) || d.mkdirSync(n, { recursive: !0 });
   const f = async () => {
     try {
-      console.log(`Starting job ${s} for ${o} -> ${e}`), await ye(s, o, l, r || {}, a, (w) => {
+      console.log(`Starting job ${s} for ${a} -> ${e}`), await ye(s, a, l, r || {}, c, (w) => {
         h && !h.isDestroyed() && h.webContents.send("conversion-progress", { jobId: s, progress: w, status: "converting" });
       });
       const m = {
         id: s,
-        fileName: p.basename(o),
-        sourcePath: o,
-        outputPath: a,
+        fileName: p.basename(a),
+        sourcePath: a,
+        outputPath: c,
         targetFormat: e,
         status: "completed",
         timestamp: (/* @__PURE__ */ new Date()).toISOString()
       };
-      return x.history.unshift(m), T(), h && !h.isDestroyed() && h.webContents.send("conversion-progress", { jobId: s, progress: 100, status: "completed", outputPath: a }), { success: !0, outputPath: a };
+      return x.history.unshift(m), T(), h && !h.isDestroyed() && h.webContents.send("conversion-progress", { jobId: s, progress: 100, status: "completed", outputPath: c }), { success: !0, outputPath: c };
     } catch (u) {
       console.error(`Error in job ${s}:`, u);
       const m = {
         id: s,
-        fileName: p.basename(o),
-        sourcePath: o,
-        outputPath: a,
+        fileName: p.basename(a),
+        sourcePath: a,
+        outputPath: c,
         targetFormat: e,
         status: "failed",
         timestamp: (/* @__PURE__ */ new Date()).toISOString(),
@@ -502,16 +509,16 @@ j.handle("start-conversion", async (i, { jobId: s, filePath: o, targetFormat: e,
   };
   return he.add(f), { success: !0, queued: !0 };
 });
-async function ye(i, s, o, e, r, t) {
-  const l = p.extname(s).toLowerCase(), c = o.toLowerCase(), a = l === ".jpeg" ? ".jpg" : l, n = c === "jpeg" ? ".jpg" : `.${c}`;
-  if (a === n)
-    throw new Error(`Cannot convert ${l} to the same format (${c})`);
+async function ye(i, s, a, e, r, t) {
+  const l = p.extname(s).toLowerCase(), o = a.toLowerCase(), c = l === ".jpeg" ? ".jpg" : l, n = o === "jpeg" ? ".jpg" : `.${o}`;
+  if (c === n)
+    throw new Error(`Cannot convert ${l} to the same format (${o})`);
   if (l === ".pdf") {
-    if (c === "txt")
+    if (o === "txt")
       return ne(s, r, t);
-    if (c === "docx")
+    if (o === "docx")
       return re(s, r, t);
-    if (c === "pdf") {
+    if (o === "pdf") {
       if (e.merge) {
         const v = e.filesToMerge || [s];
         return ie(v, r, t);
@@ -521,24 +528,24 @@ async function ye(i, s, o, e, r, t) {
     }
   }
   const f = [".png", ".jpg", ".jpeg", ".webp", ".avif", ".tiff", ".gif", ".bmp", ".heic"];
-  if (f.includes(l) && f.includes(`.${c}`))
-    return oe(s, r, c, e, t);
-  if ([".docx", ".odt", ".rtf", ".xlsx", ".csv", ".json", ".pptx", ".txt"].includes(l) && ["xlsx", "csv", "json", "html", "md", "txt", "pdf"].includes(c))
-    return fe(s, r, c, t);
+  if (f.includes(l) && f.includes(`.${o}`))
+    return ae(s, r, o, e, t);
+  if ([".docx", ".odt", ".rtf", ".xlsx", ".csv", ".json", ".pptx", ".txt"].includes(l) && ["xlsx", "csv", "json", "html", "md", "txt", "pdf"].includes(o))
+    return fe(s, r, o, t);
   const m = [".mp4", ".mkv", ".webm", ".mov", ".avi", ".mp3", ".wav", ".ogg", ".flac", ".aac", ".m4a", ".gif"];
-  if (m.includes(l) && m.includes(`.${c}`))
-    return le(i, s, r, c, e, t);
-  if (c === "zip" || c === "tar") {
+  if (m.includes(l) && m.includes(`.${o}`))
+    return le(i, s, r, o, e, t);
+  if (o === "zip" || o === "tar") {
     const y = e.filesToCompress || [s];
-    return ue(y, r, c, t);
+    return ue(y, r, o, t);
   }
-  if (l === ".zip" && c === "extract") {
+  if (l === ".zip" && o === "extract") {
     const y = e.extractDir || p.join(p.dirname(r), `${p.basename(s, ".zip")}_extracted`);
     return pe(s, y, t);
   }
-  if ([".json", ".yaml", ".yml", ".csv"].includes(l) && ["json", "yaml", "yml", "csv"].includes(c))
-    return we(s, r, c, t);
-  throw new Error(`Unsupported conversion from ${l} to ${o}`);
+  if ([".json", ".yaml", ".yml", ".csv"].includes(l) && ["json", "yaml", "yml", "csv"].includes(o))
+    return we(s, r, o, t);
+  throw new Error(`Unsupported conversion from ${l} to ${a}`);
 }
 export {
   Ee as MAIN_DIST,

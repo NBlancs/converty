@@ -28,6 +28,14 @@ Converty is a privacy-first, offline desktop file converter built with Electron,
 * **Node.js**: Version 18.0 or higher is required.
 * **LibreOffice (Optional)**: To convert office documents (like `.docx` or `.xlsx`) to PDF, LibreOffice must be installed on the system. The application will automatically check for its presence in standard directories (e.g., `C:\Program Files\LibreOffice`).
 
+## Installation (Standard Users)
+
+To download and install the pre-compiled application on your Windows machine:
+
+1. Navigate to the **Releases** section on the GitHub repository page.
+2. Download the latest setup executable (e.g., `Converty-Windows-1.0.1-Setup.exe`).
+3. Double-click the downloaded file. The application will install automatically and launch without requiring administrative privileges.
+
 ---
 
 ## Getting Started
