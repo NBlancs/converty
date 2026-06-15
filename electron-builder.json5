@@ -3,7 +3,11 @@
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
   "appId": "YourAppID",
   "asar": true,
-  "productName": "YourAppName",
+  "asarUnpack": [
+    "**/node_modules/ffmpeg-static/**/*",
+    "**/node_modules/sharp/**/*"
+  ],
+  "productName": "Converty",
   "directories": {
     "output": "release/${version}"
   },
@@ -12,12 +16,14 @@
     "dist-electron"
   ],
   "mac": {
+    "icon": "public/Converty.png",
     "target": [
       "dmg"
     ],
     "artifactName": "${productName}-Mac-${version}-Installer.${ext}"
   },
   "win": {
+    "icon": "public/Converty.png",
     "target": [
       {
         "target": "nsis",
@@ -29,12 +35,12 @@
     "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
   },
   "nsis": {
-    "oneClick": false,
+    "oneClick": true,
     "perMachine": false,
-    "allowToChangeInstallationDirectory": true,
     "deleteAppDataOnUninstall": false
   },
   "linux": {
+    "icon": "public/Converty.png",
     "target": [
       "AppImage"
     ],

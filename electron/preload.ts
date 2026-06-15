@@ -22,3 +22,34 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
   // You can expose other APTs you need here.
   // ...
 })
+
+contextBridge.exposeInMainWorld('converty', {
+  selectOutputFolder(): Promise<string | null> {
+    return ipcRenderer.invoke('select-output-folder')
+  },
+  getOutputFolder(): Promise<string> {
+    return ipcRenderer.invoke('get-output-folder')
+  },
+  startConversion(jobId: string, filePath: string, targetFormat: string, options: any): Promise<{ success: boolean; outputPath?: string; error?: string }> {
+    return ipcRenderer.invoke('start-conversion', { jobId, filePath, targetFormat, options })
+  },
+  cancelConversion(jobId: string): Promise<boolean> {
+    return ipcRenderer.invoke('cancel-conversion', jobId)
+  },
+  getHistory(): Promise<any[]> {
+    return ipcRenderer.invoke('get-history')
+  },
+  clearHistory(): Promise<boolean> {
+    return ipcRenderer.invoke('clear-history')
+  },
+  openPath(targetPath: string): Promise<boolean> {
+    return ipcRenderer.invoke('open-path', targetPath)
+  },
+  onProgress(callback: (event: any, data: { jobId: string; progress: number; status: string; error?: string }) => void) {
+    const subscription = (event: any, data: any) => callback(event, data)
+    ipcRenderer.on('conversion-progress', subscription)
+    return () => {
+      ipcRenderer.off('conversion-progress', subscription)
+    }
+  }
+})

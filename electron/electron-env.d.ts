@@ -24,4 +24,14 @@ declare namespace NodeJS {
 // Used in Renderer process, expose in `preload.ts`
 interface Window {
   ipcRenderer: import('electron').IpcRenderer
+  converty: {
+    selectOutputFolder(): Promise<string | null>
+    getOutputFolder(): Promise<string>
+    startConversion(jobId: string, filePath: string, targetFormat: string, options: any): Promise<{ success: boolean; outputPath?: string; error?: string }>
+    cancelConversion(jobId: string): Promise<boolean>
+    getHistory(): Promise<any[]>
+    clearHistory(): Promise<boolean>
+    openPath(targetPath: string): Promise<boolean>
+    onProgress(callback: (event: any, data: { jobId: string; progress: number; status: string; error?: string; outputPath?: string }) => void): () => void
+  }
 }
